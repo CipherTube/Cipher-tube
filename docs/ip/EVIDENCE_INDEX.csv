@@ -1,0 +1,15 @@
+invention,path,first_commit,first_date,disclosure_type,has_code
+Cipher Tube Assembly paper,Cipher tube analogy,012dda3,2025-12-14,public paper under CC BY-SA 4.0,no
+Session integrity gateway,packages/gateway/,be5946b,2026-11-20,public code,yes
+Session gateway (early),src/gateway/,55b4de9,2026-06-18,public code,yes
+Core module,src/cta.ts,5b6a1ea,2026-04-12,public code,yes
+Governance,src/governance/,51561eb,2026-04-24,public code,yes
+Engine,src/engine/,fb0ef24,2026-05-26,public code,yes
+Cryptographic primitives,src/crypto/,55b4de9,2026-06-18,public code,yes
+OS kernel,src/os/,fb0ef24,2026-05-26,public code,yes
+Decision gating router,src/optimus/decisionRouter.ts,31a758b,2026-11-18,public code,yes
+Live decision transport,src/optimus/decisionClient.ts,2a3d2a2,2026-12-02,public code,yes
+Screenshot analysis,src/optimus/screenshotAnalysis.ts,2a3d2a2,2026-12-02,public code,yes
+Twisted Syrup desk,syrup-desk repository,68bfa9b,2026-11-16,public code,yes
+SI Agent Optimus framework,docs/skills/si-agent-optimus/,6c847c0,2026-12-01,public documentation,partial
+ICA cartographic module,docs/skills/si-agent-optimus/references/ica-cartographic-intelligence.md,6c847c0,2026-12-01,public documentation,no
