@@ -5,3 +5,5 @@ export * from "./siAgentOptimus";
 export * from "./netGuard";
 export * from "./domSanitizer";
 export * from "./cisiBrowserEngine";
+export * from "./decisionClient";
+export * from "./screenshotAnalysis";
