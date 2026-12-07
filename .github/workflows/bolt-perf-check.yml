@@ -15,13 +15,13 @@ jobs:
       matrix:
         pillar: [bolt, tube]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
         with:
           pillar: ${{ matrix.pillar }}
       - run: make test-unit PILLAR=${{ matrix.pillar }}
       - run: make test-integration PILLAR=${{ matrix.pillar }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: coverage-${{ matrix.pillar }}
           path: coverage/
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: tests
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-env
@@ -75,7 +75,7 @@ jobs:
           PYEOF
       - name: Post report
         if: always() && github.event_name == 'pull_request'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
@@ -95,8 +95,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: benchmark-results
       - run: |
