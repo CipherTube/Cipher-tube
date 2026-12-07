@@ -16,7 +16,13 @@ TARGET="${1:-HEAD}"
 # the account email rather than the committer's. Judge the proposed commit instead.
 if [ "$TARGET" = "HEAD" ]; then
   if [ "$(git rev-list --parents -n1 HEAD | wc -w)" -eq 3 ]; then
-    TARGET="HEAD^2"
+    if git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+      TARGET="HEAD^2"
+    else
+      echo "::warning::merge commit parent unavailable in this clone; skipping author check"
+      echo "author email check skipped (shallow clone)"
+      exit 0
+    fi
   fi
 fi
 NOREPLY_SUFFIX="users.noreply.github.com"

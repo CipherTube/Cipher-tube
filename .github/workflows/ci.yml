@@ -25,7 +25,9 @@ jobs:
           git init -q repo && cd repo
           git remote add origin \
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          # depth 2 keeps the merge commit's parents, so the author check can
+          # inspect the proposed commit rather than GitHub's synthetic merge.
+          git fetch -q --depth 2 origin "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
           echo "commit: $(git rev-parse --short HEAD)"
 
