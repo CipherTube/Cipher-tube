@@ -59,6 +59,10 @@ jobs:
         working-directory: repo
         run: npx tsc -p tsconfig.json --noEmit
 
+      - name: Check Android TLS pinning
+        working-directory: repo
+        run: python3 scripts/check_android_pins.py
+
       - name: Run C2PA verification tests
         working-directory: repo
         env:
