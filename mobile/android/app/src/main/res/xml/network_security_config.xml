@@ -1,10 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Release policy: no cleartext, system trust anchors only, certificate pinning
+  required once the production gateway certificate exists (Phase 4, A3).
+
+  Pins are NOT the desktop value. desktop/main.js pins the hex SHA-256 of the
+  whole leaf certificate. Android pins the base64 SHA-256 of the certificate's
+  SubjectPublicKeyInfo, scoped to a domain. Copying the desktop hex here will
+  never match the server.
+
+  Generate with:  scripts/android-spki-pin.sh <gateway-host>
+  Validate with:  python3 scripts/check_android_pins.py
+-->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
-    <!-- Add <pin-set> with SHA-256 pins of the production gateway cert before
-         the first public release. See PLATFORM_SHIP_PLAN.md section 7 and 9.2. -->
+
+    <!-- Debug builds only. Android ignores this block unless the APK is
+         debuggable, so a release build still refuses user-installed CAs. -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+
+    <!-- RELEASE PINNING: uncomment and fill in before the first public release.
+         Requirements enforced by scripts/check_android_pins.py:
+           - at least two pins (a backup, so a rotation is not an outage)
+           - expiration set, and more than 30 days away (Android silently
+             drops pinning once it passes, which fails open)
+           - base64 SHA-256 of the SubjectPublicKeyInfo, 44 characters
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">GATEWAY_HOST_PLACEHOLDER</domain>
+        <pin-set expiration="2027-12-31">
+            <pin digest="SHA-256">PRIMARY_SPKI_PIN</pin>
+            <pin digest="SHA-256">BACKUP_SPKI_PIN</pin>
+        </pin-set>
+    </domain-config>
+    -->
 </network-security-config>
