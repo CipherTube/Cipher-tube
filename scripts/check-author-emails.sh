@@ -30,8 +30,8 @@ BLOCKED_RE='@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|icloud|me|aol|pr
 MAX_REPORT=10
 
 case "$TARGET" in
-  *..*) LIST_CMD=(git log --format='%h %ae' "$TARGET") ;;
-  *)    LIST_CMD=(git log -1 --format='%h %ae' "$TARGET") ;;
+  *..*) LIST_CMD=(git log --format='%h %ae %ce' "$TARGET") ;;
+  *)    LIST_CMD=(git log -1 --format='%h %ae %ce' "$TARGET") ;;
 esac
 
 if ! "${LIST_CMD[@]}" >/dev/null 2>&1; then
@@ -43,8 +43,14 @@ count=0
 shown=0
 while IFS= read -r line; do
   [ -z "$line" ] && continue
-  sha="${line%% *}"
-  email="${line#* }"
+  sha=$(printf '%s' "$line" | awk '{print $1}')
+  email=$(printf '%s' "$line" | awk '{print $2}')
+  committer=$(printf '%s' "$line" | awk '{print $3}')
+  # GitHub's own squash/merge commits carry the account email as author but
+  # "GitHub <noreply@github.com>" as committer. Those are not local config leaks.
+  case "$committer" in
+    *"@github.com") continue ;;
+  esac
   case "$email" in
     *"$NOREPLY_SUFFIX") continue ;;
   esac
