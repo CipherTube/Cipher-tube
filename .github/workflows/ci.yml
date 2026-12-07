@@ -25,7 +25,9 @@ jobs:
           git init -q repo && cd repo
           git remote add origin \
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
-          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          # depth 2 keeps the merge commit's parents, so the author check can
+          # inspect the proposed commit rather than GitHub's synthetic merge.
+          git fetch -q --depth 2 origin "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
           echo "commit: $(git rev-parse --short HEAD)"
 
@@ -40,6 +42,14 @@ jobs:
         run: |
           python3 -m pip install --upgrade pip
           pip install pytest requests fastapi uvicorn pydantic
+
+      - name: Check commit author email
+        working-directory: repo
+        run: |
+          # Privacy guard: new commits must use the GitHub noreply address.
+          # Existing history is deliberately left untouched, because rewriting it
+          # would change every SHA and destroy the dated evidence trail.
+          bash scripts/check-author-emails.sh HEAD
 
       - name: Install Node dependencies
         working-directory: repo
