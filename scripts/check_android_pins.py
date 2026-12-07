@@ -7,6 +7,7 @@ unless ANDROID_REQUIRE_PINS=1, in which case absence is a failure.
 Android ignores a <pin-set> entirely once its expiration passes, which fails
 open rather than closed. That is why expiration is checked here.
 """
+
 import base64
 import binascii
 import datetime as dt
@@ -16,7 +17,12 @@ import sys
 import xml.etree.ElementTree as ET
 
 CONFIG = "mobile/android/app/src/main/res/xml/network_security_config.xml"
-PLACEHOLDERS = ("PRIMARY_SPKI_PIN", "BACKUP_SPKI_PIN", "GATEWAY_HOST_PLACEHOLDER", "example.com")
+PLACEHOLDERS = (
+    "PRIMARY_SPKI_PIN",
+    "BACKUP_SPKI_PIN",
+    "GATEWAY_HOST_PLACEHOLDER",
+    "example.com",
+)
 MIN_EXPIRY_DAYS = 30
 WARN_EXPIRY_DAYS = 90
 
@@ -37,7 +43,7 @@ def main(path=CONFIG):
     problems = 0
     base = root.find("base-config")
     if base is None or base.get("cleartextTrafficPermitted") != "false":
-        problems += fail("base-config must set cleartextTrafficPermitted=\"false\"")
+        problems += fail('base-config must set cleartextTrafficPermitted="false"')
 
     pin_sets = [p for d in root.findall("domain-config") for p in d.findall("pin-set")]
     if not pin_sets:
@@ -58,7 +64,9 @@ def main(path=CONFIG):
         for ps in d.findall("pin-set"):
             exp = ps.get("expiration")
             if not exp:
-                problems += fail("pin-set has no expiration; rotation risk is unbounded")
+                problems += fail(
+                    "pin-set has no expiration; rotation risk is unbounded"
+                )
             else:
                 try:
                     days = (dt.date.fromisoformat(exp) - today).days
@@ -67,12 +75,22 @@ def main(path=CONFIG):
                     days = None
                 if days is not None:
                     if days < MIN_EXPIRY_DAYS:
-                        problems += fail(f"pin-set expires in {days} days; Android fails open after that")
+                        problems += fail(
+                            f"pin-set expires in {days} days; Android fails open after that"
+                        )
                     elif days < WARN_EXPIRY_DAYS:
-                        print(f"::warning::pin-set expires in {days} days, rotate the pins")
-            pins = [p for p in ps.findall("pin") if (p.get("digest") or "").upper() == "SHA-256"]
+                        print(
+                            f"::warning::pin-set expires in {days} days, rotate the pins"
+                        )
+            pins = [
+                p
+                for p in ps.findall("pin")
+                if (p.get("digest") or "").upper() == "SHA-256"
+            ]
             if len(pins) < 2:
-                problems += fail(f"pin-set has {len(pins)} SHA-256 pin(s); a backup pin is required")
+                problems += fail(
+                    f"pin-set has {len(pins)} SHA-256 pin(s); a backup pin is required"
+                )
             for p in pins:
                 val = (p.text or "").strip()
                 if any(ph in val for ph in PLACEHOLDERS):
@@ -84,7 +102,9 @@ def main(path=CONFIG):
                     problems += fail(f"pin is not valid base64: {val[:16]}...")
                     continue
                 if len(raw) != 32:
-                    problems += fail(f"pin decodes to {len(raw)} bytes, expected 32 (SHA-256)")
+                    problems += fail(
+                        f"pin decodes to {len(raw)} bytes, expected 32 (SHA-256)"
+                    )
                 if not re.fullmatch(r"[A-Za-z0-9+/]{43}=", val):
                     problems += fail(f"pin is not 44-character base64: {val[:16]}...")
 
