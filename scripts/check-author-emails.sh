@@ -11,6 +11,14 @@
 set -euo pipefail
 
 TARGET="${1:-HEAD}"
+
+# A pull_request checkout points at GitHub's synthetic merge commit, authored with
+# the account email rather than the committer's. Judge the proposed commit instead.
+if [ "$TARGET" = "HEAD" ]; then
+  if [ "$(git rev-list --parents -n1 HEAD | wc -w)" -eq 3 ]; then
+    TARGET="HEAD^2"
+  fi
+fi
 NOREPLY_SUFFIX="users.noreply.github.com"
 BLOCKED_RE='@(gmail|googlemail|yahoo|ymail|outlook|hotmail|live|icloud|me|aol|proton|protonmail|gmx|mail)\.(com|me|org)$'
 MAX_REPORT=10
