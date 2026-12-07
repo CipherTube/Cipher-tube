@@ -12,7 +12,7 @@ jobs:
     name: "Verify Signed Commits"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Check signatures
@@ -61,7 +61,7 @@ jobs:
     name: "Hash-Chain Audit Integrity"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Verify hash chain
         run: |
           python3 << 'EOF'

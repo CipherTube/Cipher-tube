@@ -23,12 +23,12 @@ runs:
   using: "composite"
   steps:
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
         node-version: ${{ inputs.node-version }}
 
     - name: Cache Node modules
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ~/.npm
@@ -39,7 +39,7 @@ runs:
 
     - name: Setup Python
       if: inputs.pillar == 'sentinel' || inputs.pillar == 'all'
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
 
