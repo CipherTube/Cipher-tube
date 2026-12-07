@@ -41,6 +41,14 @@ jobs:
           python3 -m pip install --upgrade pip
           pip install pytest requests fastapi uvicorn pydantic
 
+      - name: Check commit author email
+        working-directory: repo
+        run: |
+          # Privacy guard: new commits must use the GitHub noreply address.
+          # Existing history is deliberately left untouched, because rewriting it
+          # would change every SHA and destroy the dated evidence trail.
+          bash scripts/check-author-emails.sh HEAD
+
       - name: Install Node dependencies
         working-directory: repo
         run: npm ci --no-audit --no-fund
