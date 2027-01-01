@@ -35,12 +35,16 @@ jobs:
 
       - name: Install scanner binaries
         run: |
+          # Install into a workspace-local bin rather than /usr/local/bin, which
+          # is not writable on the hosted runner without sudo.
+          BIN="$RUNNER_TEMP/bin"; mkdir -p "$BIN"
           curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz" \
-            | tar -xz -C /usr/local/bin gitleaks
+            | tar -xz -C "$BIN" gitleaks
           curl -sSL "https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh" \
-            | sh -s -- -b /usr/local/bin >/dev/null
-          gitleaks version
-          trivy --version | head -1
+            | sh -s -- -b "$BIN" >/dev/null
+          echo "$BIN" >> "$GITHUB_PATH"
+          "$BIN/gitleaks" version
+          "$BIN/trivy" --version | head -1
 
       - name: Secret scan (gitleaks)
         continue-on-error: true
